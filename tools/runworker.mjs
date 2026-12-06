@@ -32,7 +32,8 @@
  * - stejné semínko = stejná hra; `reset` hodiny zastaví
  * - **hodiny**: bez `headless` worker tiká sám rekurzivním `setTimeout`
  *   po `PASS_MS` = 70 ms (1 s skutečného času: 14 průchodů ± 2), `pause`
- *   je zastaví a `continue` zase rozjede; kratší zdržení průchod zkrátí;
+ *   je zastaví a `continue` zase rozjede; po každé misi je průchod o 2 ms
+ *   kratší, čtyřikrát (70 … 62 ms);
  *   hra stojí na `P L A Y E R  1` 6,65 s a po startu lodi 0,49 s jako
  *   originál, s `interludes: false` (`?devInterlude=0`) nestojí
  *
@@ -498,8 +499,8 @@ async function main() {
     stands(ms(T.turn+T.ship), 'obrat po konci mise');
     check(out.length === 1 && out[0].outcome === 'start' && out[0].wayBack === false && out[0].stage === 1,
           'po konci mise další kolo od 1. etapy');
-    check(logic.delay === global.delay-0x0100 && Math.abs(out[0].passMs-(70-256*26/3500)) < 1e-9,
-          'další kolo: zdržení o $0100 kratší, průchod o 1,9 ms');
+    check(logic.delay === global.delay-0x0100 && out[0].passMs === 68 && worker.sandbox.state.missions === 1,
+          'další kolo: zdržení o $0100 kratší, průchod o 2 ms');
   }
   const run = (seed) => {
     const w = newWorker();
@@ -591,8 +592,15 @@ async function main() {
   out = worker.take();
   check(out.length >= 4 && out.length <= 8, `continue je rozjede (500 ms = ${out.length} průchodů)`);
   check(out.length > 0 && out[0].pass > passes, 'čítač pokračuje');
+  // ? the pace by the missions done: 70, 68, 66, 64 and 62 ms from the
+  // fifth mission on (the operator, 2026-12-06)
+  [70, 68, 66, 64, 62, 62, 62, 62].forEach((want, missions) => {
+    worker.sandbox.state.missions = missions;
+    check(worker.sandbox.passMs() === want, `po ${missions} misích trvá průchod ${want} ms (je ${worker.sandbox.passMs()})`);
+  });
+  worker.sandbox.state.missions = 0;
   worker.sandbox.state.logic.delay = 0;
-  check(Math.abs(worker.sandbox.passMs()-(70-1024*26/3500)) < 1e-9, 'zdržení 0 zkrátí průchod o 1024 × 26 T');
+  check(worker.sandbox.passMs() === 70, 'zdržení logiky délku průchodu nemění');
   worker.send({id: 'reset'});
   await sleep(100);
   worker.take();

@@ -65,7 +65,7 @@ after every pass, byte for byte:
 | `tools/matchrules.mjs` | whole games: 21 388 passes of 14 records with the flight of the rockets and the screens between the ships | 307 357 395 | 0 |
 | `tools/matchsound.mjs` | the sound: every write to the speaker's port and its time in T states — 68 504 calls of the game's sound and 53 tunes in 11 whole games | 249 749 147 | 0 |
 | `tools/matchentities.mjs` | the enemies one kind at a time — rockets, radars and what stage 4 releases, there and back, every way of hitting them, the places the original landscape never reaches: 36 126 passes of 35 records | 517 015 312 | 0 |
-| `tools/runworker.mjs` | the worker's protocol, whole games against the records, the waits between the ships, the clock, the sounds of every frame | 53 808 | 0 |
+| `tools/runworker.mjs` | the worker's protocol, whole games against the records, the waits between the ships, the clock, the sounds of every frame | 53 816 | 0 |
 
 
 ## Controls

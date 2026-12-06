@@ -44,8 +44,13 @@
  * pass that much longer, it never makes two passes at once — a double step
  * of the landscape is what the eye sees, a pass 2 ms longer it does not.
  * The operator decides between that and a model of the pass's length
- * (ZADANI chap. 10). ★ The delay — `$0400` at the start, `$0100` less after
- * every mission, 26 T a count (`$8228`) — is taken off it.
+ * (ZADANI chap. 10). ★ The original's delay — `$0400` at the start, `$0100`
+ * less after every mission, 26 T a count (`$8228`) — makes its pass 1.9 ms
+ * shorter after each of the first four missions. ? The remake speeds up at
+ * the same place and as many times, in steps of 2 ms (the operator,
+ * 2026-12-06): 70, 68, 66, 64 and 62 ms from the fifth mission on
+ * (`MISSION_MS`, `MISSION_STEPS`). The delay itself stays in the logic as
+ * the original has it (after the fourth mission the danger grows faster).
  *
  * Chance is the game's own seeded generator (penetratorLogic.js);
  * `Math.random()` is not used. The tools hand over the numbers the
@@ -62,8 +67,11 @@ if (typeof importScripts === 'function') {
 // the operator, 2026-12-06 (★ the average pass of the original's
 // demonstration game is 251 007 T = 71.7 ms)
 var PASS_MS = 70;
-// ★ `$8228`: 26 T a count of the delay; 3500 T a millisecond
-var DELAY_T = 26;
+// ? a pass is this much shorter after a mission, this many times (the
+// operator, 2026-12-06; ★ the original: 256 × 26 T = 1.9 ms, four times)
+var MISSION_MS = 2;
+var MISSION_STEPS = 4;
+// 3500 T a millisecond
 var CLOCK_KHZ = 3500;
 // ★ How long the original stands between two ships, in T-states
 // (tools/tracerules.py `times`; tools/runworker.mjs holds them against the
@@ -108,6 +116,8 @@ function reset() {
     session: null,
     running: false, paused: false, headless: false,
     pass: 0,
+    // the missions done: the pace of the game goes by them (passMs)
+    missions: 0,
     // the game's clock in ms: where the step that is being made starts. It
     // goes by the lengths of the passes and of the waits, not by the
     // timers — the sound is placed by it
@@ -173,13 +183,12 @@ function score() {
   return state.logic.score;
 } // score
 
-/** the length of a pass: `PASS_MS` less what the delay has lost */
+/**
+ * The length of a pass: `PASS_MS`, `MISSION_MS` less after each of the
+ * first `MISSION_STEPS` missions.
+ */
 function passMs() {
-  if (!state.logic) {
-    return PASS_MS;
-  }
-  var lost = state.logic.startDelay-state.logic.delay;
-  return Math.max(1, PASS_MS-lost*DELAY_T/CLOCK_KHZ);
+  return PASS_MS-MISSION_MS*Math.min(state.missions, MISSION_STEPS);
 } // passMs
 
 /**
@@ -305,6 +314,10 @@ function pass() {
   state.phase = 'play';
   state.outcome = logic.pass(keyBits(true));
   post({sounds: logic.sounds});
+  if (state.outcome === 'mission') {
+    // the next round is faster
+    state.missions++;
+  }
   var wait = 0;
   if (logic.interlude !== null) {
     state.queue = interlude(logic.interlude);

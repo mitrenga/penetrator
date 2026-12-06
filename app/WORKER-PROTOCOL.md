@@ -125,7 +125,7 @@ tři průchody.
 | `screen` | **videopaměť** ve tvaru ZX Spectra, `Uint8Array` 6 912 B (bitmapa + atributy), předaná přenosem (transfer); model ji dá do `ZXVideoRAMEntity` |
 | `border` | barva rámečku = papír etapy (`$8A7B`); při `phase: 'blink'` barva blikání; ★ pod melodií mezihry 0 (melodie zapisuje na port bez bitů rámečku) |
 | `landscape` | pro **plynulý posuv zobrazení** (odchylka remaku, `gameAreaEntity.js`): část bitmapy, která patří krajině – čára a objekty na zemi – `Uint8Array` 6 144 B, předaná přenosem. `screen` = `landscape` XOR zbytek (loď, co letí, panel) |
-| `moved` | co průchod udělal s krajinou: −1 o sloupec vlevo, 1 vpravo, 0 stojí nebo se obrazovka kreslila celá znovu (start lodi) |
+| `moved` | co průchod udělal s krajinou: −1 o sloupec vlevo (i na cestě zpět – krajina se čte pozpátku, obraz jede stejným směrem), 0 stojí nebo se obrazovka kreslila celá znovu (start lodi) |
 | `passMs` | délka průchodu v ms – zobrazení podle ní časuje čtyři mezipolohy |
 | `lives` | lodě; 0 = výcvik |
 | `score` | body |

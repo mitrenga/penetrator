@@ -185,7 +185,9 @@ class PenetratorLogic extends LandscapeRenderer {
 
     // what the last pass did to the picture, for a display that moves the
     // landscape between two passes: -1 the landscape went a column left,
-    // 1 right, 0 it stood or the whole screen was drawn anew
+    // 0 it stood or the whole screen was drawn anew. ★ On the way back it
+    // goes left as well — the columns are read backwards, the picture moves
+    // the same way (tools/runsmooth.mjs checks the direction)
     this.moved = 0;
 
     // ---- chance
@@ -776,7 +778,7 @@ class PenetratorLogic extends LandscapeRenderer {
     this.moveBombs();
     if (this.explosion === 0) {
       this.shipStep(1);
-      this.moved = this.wayBack ? 1 : -1;
+      this.moved = -1;
       this.scroll();
     }
     this.fireShot();
@@ -854,14 +856,13 @@ class PenetratorLogic extends LandscapeRenderer {
    */
   scrollPass() {
     this.redrawn = false;
-    var back = this.wayBack;
     this.dangerRow();
     this.scroll();
     var outcome = this.stageEnd();
     if (this.interlude !== null) {
       this.resume();                        // the mission is done: the turn at once
     }
-    this.moved = this.redrawn ? 0 : (back ? 1 : -1);
+    this.moved = this.redrawn ? 0 : -1;
     return outcome;
   } // scrollPass
 

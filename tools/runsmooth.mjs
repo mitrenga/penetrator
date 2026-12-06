@@ -36,6 +36,15 @@ for (const px of [2, 1]) for (const [start, back] of [[(l) => { l.newGame(); l.r
     const prevL = logic.landscape.slice(), prevS = logic.screen.slice();
     logic.scrollPass(); logic.clearFlying();
     const f = frame();
+    // the direction the frame claims is the one the landscape really went:
+    // the new landscape is the old one a column further that way
+    let claimed = 0, opposite = 0;
+    for (let y = 8; y < 184; y++) for (let x = 8; x < 248; x++) {
+      const v = pix(f.landscape, x, y);
+      claimed += v ^ pix(prevL, x-4*f.moved, y);
+      opposite += v ^ pix(prevL, x+4*f.moved, y);
+    }
+    checks++; if (f.moved === 0 || claimed > opposite) bad++;
     entity.setFrame(f, n*1000);
     for (let r = 4-px; r >= 0; r -= px) {
       if (r < 4-px) { const changed = entity.step(n*1000+(4-px-r)/px*(70*px/4)+1); checks++; if (!changed) bad++; }

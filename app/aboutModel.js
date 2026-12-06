@@ -1,6 +1,7 @@
 const { AbstractModel } = await import('./svision/js/abstractModel.js?ver='+window.srcVersion);
 const { AbstractEntity } = await import('./svision/js/abstractEntity.js?ver='+window.srcVersion);
 const { BorderEntity } = await import('./borderEntity.js?ver='+window.srcVersion);
+const { FireworksEntity } = await import('./fireworksEntity.js?ver='+window.srcVersion);
 const { TextEntity } = await import('./svision/js/platform/canvas2D/textEntity.js?ver='+window.srcVersion);
 const { ButtonEntity } = await import('./svision/js/platform/canvas2D/buttonEntity.js?ver='+window.srcVersion);
 const { ZXColor } = await import('./svision/js/platform/canvas2D/zx/zxColor.js?ver='+window.srcVersion);
@@ -11,6 +12,10 @@ const { ZXColor } = await import('./svision/js/platform/canvas2D/zx/zxColor.js?v
  * copyright line on row 23 as the menu has them, and the about text and its
  * buttons between them, all of the width, in the proportional ROM font.
  * Silent like the menu.
+ *
+ * ★ Behind it all the original's fireworks (`$A550`, FireworksEntity) go on
+ * without an end; the text and the buttons are drawn over them, so the
+ * panel and the copyright line have no background of their own.
  *
  * The title bar keeps the dialog's counter: five clicks on it show the game
  * statistics from the server, five more the system information, five more the
@@ -28,6 +33,7 @@ export class AboutModel extends AbstractModel {
     this.subtitleEntity = null;
     this.copyrightEntity = null;
     this.aboutEntity = null;
+    this.fireworksEntity = null;
 
     // the about panel under the title, all of the width: its heading one
     // empty row below the title (row 3), one more
@@ -39,7 +45,7 @@ export class AboutModel extends AbstractModel {
     this.panelHeight = 19*8;
     this.panelBkColor = ZXColor.black;
 
-    this.aboutText = 'Penetrator is a remake of the 1982 ZX Spectrum game written by Philip Mitchell at Beam Software ' +
+    this.aboutText = 'Penetrator is a remake of the 1982 ZX␣Spectrum game written by Philip Mitchell at Beam Software ' +
                     'and published by Melbourne House.\n' +
                     'Fly the ship through four stages of caves, shoot the missiles that rise from the ground, bomb the ' +
                     'radars that guide them and destroy the store of neutron bombs at the far end - then fly all the way ' +
@@ -60,7 +66,9 @@ export class AboutModel extends AbstractModel {
     this.borderEntity.bkColor = ZXColor.black;
     this.desktopEntity.bkColor = ZXColor.black;
 
-    this.initData({});
+    // the data file: at once from localStorage, or from the server when it
+    // is missing there (R-062)
+    this.loadDataFiles(['fireworks'], (files, error) => this.initData(files, error));
   } // init
 
   /**
@@ -76,15 +84,21 @@ export class AboutModel extends AbstractModel {
     if (!files) {
       this.app.showErrorMessage(error ? error.message : 'Game data could not be loaded.', 'restart');
     }
+    // ★ the original's fireworks behind everything, all of the screen; the
+    // chance of the show is seeded by the clock (a decoration, not the game)
+    if (files && files.fireworks) {
+      this.fireworksEntity = new FireworksEntity(this.desktopEntity, 0, 0, files.fireworks, Date.now());
+      this.desktopEntity.addEntity(this.fireworksEntity);
+    }
     // the head of the remake's screens: the title on row 1 as the menu has
     // it, and the original's copyright line on row 23
     this.titleEntity = new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, 0, 1*8, this.desktopWidth, 8, 'P E N E T R A T O R', ZXColor.brightCyan, false, {align: 'center'});
     this.desktopEntity.addEntity(this.titleEntity);
-    this.copyrightEntity = new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, 0, 23*8, this.desktopWidth, 8, '©1982 Beam Software', ZXColor.brightWhite, ZXColor.black, {align: 'center'});
+    this.copyrightEntity = new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, 0, 23*8, this.desktopWidth, 8, '©1982 Beam Software', ZXColor.brightWhite, false, {align: 'center'});
     this.desktopEntity.addEntity(this.copyrightEntity);
 
     // the about text and the buttons, over the middle of the frame
-    this.aboutEntity = new AbstractEntity(this.desktopEntity, this.panelX, this.panelY, this.panelWidth, this.panelHeight, false, ZXColor.black);
+    this.aboutEntity = new AbstractEntity(this.desktopEntity, this.panelX, this.panelY, this.panelWidth, this.panelHeight, false, false);
     this.desktopEntity.addEntity(this.aboutEntity);
     var w = this.panelWidth, h = this.panelHeight;
     var fonts = this.app.fonts.zxFonts8x8;
@@ -195,6 +209,9 @@ export class AboutModel extends AbstractModel {
   loopModel(timestamp) {
     super.loopModel(timestamp);
 
+    if (this.fireworksEntity) {
+      this.fireworksEntity.loopEntity(timestamp);
+    }
     if (this.desktopEntity.modalEntity) {
       this.desktopEntity.modalEntity.loopEntity(timestamp);
     }

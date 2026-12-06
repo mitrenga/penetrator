@@ -15,11 +15,12 @@ class DataCommand {
   //               (tools/dumplandscape.py)
   // - `sprites` – tabulky spritů a jejich fáze (tools/dumpsprites.py)
   // - `panel`   – texty panelu, barvy etap a proměnné hry (tools/dumppanel.py)
+  // - `fireworks` – dráhy raket a jisker ohňostroje `$A550` (tools/dumpfireworks.py)
   //
   // Musí tu být **každý** soubor, který si některý model bere přes
   // loadDataFiles(): co tu chybí, není v localStorage a model si to pokaždé
   // stahuje zvlášť (`dataFiles.data`).
-  var $files = ['global', 'screen', 'tape', 'loading', 'landscape', 'sprites', 'panel'];
+  var $files = ['global', 'screen', 'tape', 'loading', 'landscape', 'sprites', 'panel', 'fireworks'];
 
   public function execute($postData) {
     $result = [];

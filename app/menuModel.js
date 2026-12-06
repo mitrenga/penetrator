@@ -1,6 +1,7 @@
 const { AbstractModel } = await import('./svision/js/abstractModel.js?ver='+window.srcVersion);
 const { AbstractEntity } = await import('./svision/js/abstractEntity.js?ver='+window.srcVersion);
 const { BorderEntity } = await import('./borderEntity.js?ver='+window.srcVersion);
+const { LogoEntity } = await import('./logoEntity.js?ver='+window.srcVersion);
 const { TextEntity } = await import('./svision/js/platform/canvas2D/textEntity.js?ver='+window.srcVersion);
 const { ButtonEntity } = await import('./svision/js/platform/canvas2D/buttonEntity.js?ver='+window.srcVersion);
 const { MenuEntity } = await import('./svision/js/platform/canvas2D/menuEntity.js?ver='+window.srcVersion);
@@ -16,7 +17,9 @@ const { DialogTheme } = await import('./svision/js/platform/canvas2D/dialogs/dia
 
 /**
  * Main menu, the same structure as the other ZX remakes: white on black as
- * the original's own screens are, the title on row 1 and the items below.
+ * the original's own screens are, the original's drawn `Penetrator` at half
+ * its size on top (LogoEntity, 128 x 58 px, drawn by the pen as the original
+ * draws it) and the items below.
  *
  * ★ The original's menu is its screen `INSTRUCTIONS` (`$8060`): `"1" OR "2"
  * FOR NUMBER OF PLAYERS`, `"T" FOR TRAINING CONTROL CENTER`, `"E" FOR THE
@@ -248,18 +251,24 @@ export class MenuModel extends AbstractModel {
     if (!files) {
       this.app.showErrorMessage(error ? error.message : 'Game data could not be loaded.', 'restart');
     }
-    // the title on row 1, spaced as the original spaces its `P L A Y E R`
-    this.titleEntity = new TextEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, 0, 1*8, this.desktopWidth, 8, 'P E N E T R A T O R', ZXColor.brightCyan, false, {align: 'center'});
-    this.desktopEntity.addEntity(this.titleEntity);
-    // below the title: cells 4-27, 4 px kept free on either side
-    this.menuEntity = new MenuEntity(this.desktopEntity, 36, 18, 184, 126, this.desktopEntity.bkColor, this.menuOptions, this, this.getMenuData);
+    // ★ the title: the original's drawn `Penetrator` at half its size,
+    // 128 x 58 px, centred, right at the top edge on pixel rows 0-57, white as the original's
+    // title is (its attribute `$07`). The pen draws it the first
+    // time the menu comes up; after that it is there at once
+    if (files && files.screen) {
+      this.titleEntity = new LogoEntity(this.desktopEntity, (this.desktopWidth-LogoEntity.WIDTH)/2, 0, files.screen, ZXColor.white, this.app.logoDrawn === true);
+      this.desktopEntity.addEntity(this.titleEntity);
+    }
+    // below the title: cells 4-27, 4 px kept free on either side; the seven
+    // items on pixel rows 62-145
+    this.menuEntity = new MenuEntity(this.desktopEntity, 36, 54, 184, 96, this.desktopEntity.bkColor, this.menuOptions, this, this.getMenuData);
     this.desktopEntity.addEntity(this.menuEntity);
 
-    // the version, centred in the ZX font on row 19; still a button, because
+    // the version, centred in the ZX font on row 20; still a button, because
     // a newer version on the server turns it into UPGRADE !
     var versionText = 'v'+this.app.version;
     var versionWidth = 20*8;                            // twenty cells, centred
-    this.versionEntity = new ButtonEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, (this.desktopWidth-versionWidth)/2, 19*8, versionWidth, 8, versionText, {id: 'upgradeApp'}, [], ZXColor.brightWhite, ZXColor.black, {align: 'center'});
+    this.versionEntity = new ButtonEntity(this.desktopEntity, this.app.fonts.zxFonts8x8Mono, (this.desktopWidth-versionWidth)/2, 20*8, versionWidth, 8, versionText, {id: 'upgradeApp'}, [], ZXColor.brightWhite, ZXColor.black, {align: 'center'});
     this.desktopEntity.addEntity(this.versionEntity);
     // suppress the hover/click colors resolved in init(), so the button always
     // looks like plain text
@@ -349,12 +358,17 @@ export class MenuModel extends AbstractModel {
     // while the dialog is open the bottom band shows the copyright line of the
     // original's screen instead of the version, like the hall of fame and the
     // about screen do; the version comes back when the dialog closes
-    // (handleEvent, 'destroy' of the window). The version sits on row 19,
+    // (handleEvent, 'destroy' of the window). The version sits on row 20,
     // which the dialogs cover, so the copyright line goes down to row 23 in
     // place of the remake's line, as on the about and hall of fame screens,
     // and showVersion() brings both back
     this.versionEntity.y = 23*8;
     this.remakeEntity.hide = true;
+    // the dialogs start on pixel row 24 or 42 and would cut the drawn title
+    // in two, so it goes away with them
+    if (this.titleEntity) {
+      this.titleEntity.hide = true;
+    }
     this.versionEntity.setText('©1982 Beam Software');
     this.versionEntity.setPenColor(ZXColor.brightWhite);
   } // openDialog
@@ -364,8 +378,11 @@ export class MenuModel extends AbstractModel {
    * in red when the server has a newer one.
    */
   showVersion() {
-    this.versionEntity.y = 19*8;
+    this.versionEntity.y = 20*8;
     this.remakeEntity.hide = false;
+    if (this.titleEntity) {
+      this.titleEntity.hide = false;
+    }
     if (this.newVersionAvailable) {
       this.versionEntity.setText('UPGRADE !');
       this.versionEntity.setPenColor(ZXColor.brightRed);
@@ -468,6 +485,13 @@ export class MenuModel extends AbstractModel {
   loopModel(timestamp) {
     super.loopModel(timestamp);
 
+    // the pen of the title goes on under a dialog as well
+    if (this.titleEntity) {
+      this.titleEntity.loopEntity(timestamp);
+      if (this.titleEntity.finished) {
+        this.app.logoDrawn = true;
+      }
+    }
     if (this.desktopEntity.modalEntity) {
       this.desktopEntity.modalEntity.loopEntity(timestamp);
     } else if (this.menuEntity) {

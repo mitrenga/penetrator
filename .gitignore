@@ -1,0 +1,32 @@
+# generated: bundle, traces of the original, Python caches
+/js/
+build/
+node_modules/
+tools/vendor/
+__pycache__/
+*.pyc
+*.html
+tmp*
+
+# local configuration with database credentials
+config/config.php
+
+# source material of the original (tape, disassembly, findings) - not distributed (R-059)
+sources/
+source/
+*.z80
+*.rzx
+*.tzx
+
+# test flight: local only
+/testFlightPage.php
+/testFlight.json
+
+# notes and settings for working with Claude
+CLAUDE.md
+.claude/
+CHAT.md
+MILNIKY.md
+CHECKLIST.md
+ZADANI.md
+*.log

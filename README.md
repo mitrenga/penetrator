@@ -1,4 +1,6 @@
-Penetrator
+![](/images/app-icon-256x256.png)
+
+PENETRATOR
 =====================
 The 1982 ZX Spectrum cave shooter, being rebuilt for modern web browsers.
 

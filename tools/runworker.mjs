@@ -223,6 +223,19 @@ async function main() {
     run({fire: true, right: true}, 1);
     run({right: true}, 6);
     check(shots === (separate ? 1 : 0), `${mode}: fire při drženém right (${shots})`);
+    if (separate) {
+      // ? the remake's fire key: the next shot not sooner than four passes
+      // after the one before (the original's three with its own controls)
+      run({}, 12);
+      shots = 0;
+      run({fire: true}, 1);
+      run({}, 2);
+      run({fire: true}, 1);
+      check(shots === 1, `${mode}: stisk fire tři průchody po střele propadne (${shots})`);
+      run({}, 1);
+      run({fire: true}, 1);
+      check(shots === 2, `${mode}: další střela nejdřív za čtyři průchody (${shots})`);
+    }
   });
 
   worker.send({id: 'reset'});
@@ -498,6 +511,61 @@ async function main() {
   };
   check(sameBytes(run(5), run(5)), 'stejné semínko = stejný obraz po 250 krocích');
   console.log(`výcvik, immortal, konec mise, semínko   ${checks-c0} kontrol, ${diffs-d0} rozdílů`);
+
+  // --- the drive-in of the landscape at a ship's start (`initData.driveIn`)
+  c0 = checks; d0 = diffs;
+  for (const [stage, record] of [[1, 'rules-game1'], [2, 'rules-train2'], [3, 'rules-train3'],
+                                 [4, 'rules-train4'], [5, 'rules-train5']]) {
+    const original = readTrace(record).steps.times.firstDraw[0];
+    const options = Object.assign({seed: 1}, stage > 1 ? {training: true, stage} : {});
+    const plain = newWorker();
+    plain.send(init(20, options));
+    let frames = plain.take();
+    if (stage === 1) { plain.send({id: 'tick'}); frames = plain.take(); }
+    const started = frames[0];
+    const slide = newWorker();
+    slide.send(init(21, Object.assign({driveIn: true}, options)));
+    frames = slide.take();
+    if (stage === 1) { slide.send({id: 'tick'}); frames = slide.take(); }
+    const shown = [];
+    let total = 0, clockOk = true, clock = frames[0].clock;
+    while (frames.length === 1 && frames[0].phase === 'driveIn' && shown.length < 100) {
+      shown.push(frames[0]);
+      clockOk = clockOk && Math.abs(frames[0].clock-clock) < 1e-6;
+      total += slide.sandbox.state.wait;
+      clock += slide.sandbox.state.wait;
+      slide.send({id: 'tick'});
+      frames = slide.take();
+    }
+    const where = `najetí krajiny, etapa ${stage}`;
+    check(shown.length === 64, `${where}: 64 snímků 'driveIn' (${shown.length})`);
+    check(frames.length === 1 && frames[0].outcome === 'start' && frames[0].phase === 'play'
+          && sameBytes(frames[0].screen, started.screen), `${where}: pak snímek startu, stejný jako bez najetí`);
+    check(clockOk && Math.abs(frames[0].clock-clock) < 1e-6, `${where}: hodiny hry jdou po čekáních`);
+    check(slide.sandbox.state.wait === ms(T.ship), `${where}: po startu hra stojí jako bez najetí`);
+    check(shown.every((f) => f.moved === 0 && f.outcome === null && f.sounds === null && f.tune === null),
+          `${where}: snímky najetí bez posuvu a bez zvuku`);
+    // the panel stands from the first drawing; the landscape grows from the right edge
+    const lit = (f, from, to) => { let n = 0; for (let y = 8; y < 184; y++) { const row = ((y & 0xC0) << 5) | ((y & 7) << 8) | ((y & 0x38) << 2); for (let x = from; x < to; x++) { n += f.screen[row+x] ? 1 : 0; } } return n; };
+    check(shown.length === 64 && lit(shown[0], 0, 31) === 0 && lit(shown[0], 31, 32) > 0
+          && lit(shown[31], 0, 16) === 0 && lit(shown[31], 16, 32) > 0 && lit(shown[63], 0, 1) > 0,
+          `${where}: krajina přijíždí zprava`);
+    check(shown.length === 64 && sameBytes(shown[0].screen.subarray(0, 32), started.screen.subarray(0, 32)),
+          `${where}: panel stojí od prvního snímku`);
+    // ? the time is a model of the original's: within half a percent of it
+    check(Math.abs(total*3500-original) < original*0.005,
+          `${where}: trvá ${Math.round(total*3500)} T, originál ${original} T`);
+    console.log(`  ${where}: ${Math.round(total*3500)} T, originál ${original} T (${((total*3500/original-1)*100).toFixed(2)} %)`);
+  }
+  {
+    // without the interludes there is no drive-in either
+    const quick = newWorker();
+    quick.send(init(22, {seed: 1, driveIn: true, interludes: false}));
+    quick.send({id: 'tick'});
+    const frames = quick.take();
+    check(frames.length >= 2 && frames.every((f) => f.phase !== 'driveIn'), 'najetí krajiny: bez mezihry se nedělá');
+  }
+  console.log(`najetí krajiny (driveIn)             ${checks-c0} kontrol, ${diffs-d0} rozdílů`);
 
   // --- the clock
   c0 = checks; d0 = diffs;

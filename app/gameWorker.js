@@ -230,6 +230,64 @@ function post(sound) {
 } // post
 
 /**
+ * ★ A ship starts (`$8886`): the game screen is drawn and — with
+ * `initData.driveIn` — the landscape **slides in from the right** as the
+ * original's does (`$9DE0`): 64 drawings, each half a cell further left,
+ * and the last one. The logic draws them all at once and tells what each
+ * took (PenetratorLogic's `firstCosts`, a model of the original's time);
+ * here every drawing becomes a frame of `phase: 'driveIn'` that stands as
+ * long as the original shows it — its delay, the erasing and the next
+ * drawing. The frame of the start itself, with the ship, comes after them.
+ * @param {function()} run - Starts the ship in the logic.
+ * @param {number} tail - How many ms the game stands after the start.
+ * @returns {number} How many ms it stands after the frame posted here.
+ */
+function begin(run, tail) {
+  var logic = state.logic;
+  var started = function() {
+    state.phase = 'play';
+    state.outcome = 'start';
+    post();
+  };
+  if (!state.driveIn || !state.interludes) {
+    run();
+    started();
+    return tail;
+  }
+  var shots = [];
+  logic.driveIn = function() {
+    shots.push(logic.screen.slice());
+  };
+  run();
+  logic.driveIn = null;
+  var costs = logic.firstCosts;
+  var model = PenetratorLogic.FIRST_DRAW;
+  // the last of the drawings is the start's own frame
+  var count = shots.length-1;
+  var show = function(index) {
+    return function() {
+      var message = frame();
+      message.phase = 'driveIn';
+      message.outcome = null;
+      message.moved = 0;
+      message.screen = shots[index];
+      postMessage(message, [message.screen.buffer, message.landscape.buffer]);
+    };
+  };
+  var stands = function(index) {
+    return milliseconds((index === 0 ? model.lead : 0)+model.wait+costs[index]+model.turn+costs[index+1]);
+  };
+  var steps = [];
+  for (var index = 1; index < count; index++) {
+    steps.push({run: show(index), wait: stands(index)});
+  }
+  steps.push({run: started, wait: tail});
+  state.queue = steps.concat(state.queue);
+  show(0)();
+  return stands(0);
+} // begin
+
+/**
  * One pass of the main loop.
  * @returns {number} How many ms the game stands after it (0: the next pass
  *          comes in its time).
@@ -278,12 +336,9 @@ function interlude(kind) {
       post({tune: TUNES[phase]});
     };
   };
-  var start = function() {
-    state.phase = 'play';
-    state.outcome = 'start';
+  var start = function(tail) {
     state.blinkBorder = null;
-    logic.resume();
-    post();
+    return begin(function() { logic.resume(); }, tail);
   };
   var steps = [];
   if (kind === 'player') {
@@ -338,8 +393,9 @@ function step() {
     wait = pass();
   } else {
     var next = state.queue.shift();
-    next.run();
-    wait = state.interludes ? next.wait : 0;
+    // a step may say itself how long it stands (the drive-in of a start)
+    var own = next.run(next.wait);
+    wait = state.interludes ? (typeof own === 'number' ? own : next.wait) : 0;
     state.clock += wait;
   }
   state.wait = wait;
@@ -412,15 +468,15 @@ function newGame(initData) {
   });
   state.separateFire = !!initData.separateFire;
   state.interludes = initData.interludes !== false;
+  // the landscape slides in at a ship's start as the original's does
+  state.driveIn = !!initData.driveIn;
   if (initData.randomFeed) {
     state.logic.randomFeed = initData.randomFeed.slice();
   }
   var stage = initData.stage || 1;
   if (initData.training || stage > 1) {
     // ★ the training starts its ship at once (`$8134`)
-    state.logic.training(stage);
-    post();
-    state.wait = stand(WAITS.ship);
+    state.wait = begin(function() { state.logic.training(stage); }, stand(WAITS.ship));
     state.clock += state.wait;
     return state.wait;
   }

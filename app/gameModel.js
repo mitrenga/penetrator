@@ -84,11 +84,12 @@ export class GameModel extends AbstractModel {
 
     this.gameAreaEntity = new GameAreaEntity(this.desktopEntity, 0, 0);
     // the smooth scroll of the display is an experiment (the operator,
-    // 2026-12-06), off by default: the original's steps of 4 px.
-    // `?devSmooth=2` shows the landscape by 2 px, `?devSmooth=1` by 1 px
-    var smooth = String(Tool.devParam('devSmooth', 0));
+    // 2026-12-06, tried again without the worker's catching up): the
+    // landscape is shown by 1 px. `?devSmooth=2` shows it by 2 px,
+    // `?devSmooth=0` in the original's steps of 4 px
+    var smooth = String(Tool.devParam('devSmooth', 1));
     this.gameAreaEntity.smooth = smooth !== '0';
-    this.gameAreaEntity.stepPx = smooth === '1' ? 1 : 2;
+    this.gameAreaEntity.stepPx = smooth === '2' ? 2 : 1;
     this.desktopEntity.addEntity(this.gameAreaEntity);
 
     // R-045: the indicator is in the border, the picture stays the game's
@@ -131,6 +132,8 @@ export class GameModel extends AbstractModel {
       immortal: immortal, interludes: interludes,
       // the remake's controls: right only moves, the shot has its own key
       separateFire: true,
+      // the landscape slides in from the right at a ship's start
+      driveIn: true,
       data: {landscape: files.landscape, sprites: files.sprites, panel: files.panel, global: global},
       // ★ the game prints with the ROM's font; svision carries it
       rom: [RomLoader.romFont()]

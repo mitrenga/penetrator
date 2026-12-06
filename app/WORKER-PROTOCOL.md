@@ -133,7 +133,7 @@ tři průchody.
 | `wayBack` | cesta zpět |
 | `danger` | 0–100 |
 | `outcome` | co průchod přinesl: `'pass'`, `'stage'` (hranice etapy), `'depot'` (sklad zničen), `'mission'` (konec mise), `'lost'` (loď ztracena), `'over'` (poslední loď); `'start'` = loď po mezihře nastartovala (herní obrazovka celá znovu). Snímky mezihry nesou `outcome` průchodu, který ji vyvolal |
-| `phase` | co je na obrazovce: `'play'`, nebo mezihra `'player'`, `'blink'`, `'bonus'`, `'mission'`, `'over'` |
+| `phase` | co je na obrazovce: `'play'`, mezihra `'player'`, `'blink'`, `'bonus'`, `'mission'`, `'over'`, nebo `'driveIn'` – krajina najíždí zprava při startu lodi (jen s `initData.driveIn`: 64 snímků před snímkem `outcome: 'start'`, každý stojí jako v originálu – 8 až 34 ms; `outcome` je `null`, `moved` 0, bez zvuku) |
 | `controls`, `keys` | stav ovládání a bity 7–3 `($B7A3)` z něj složené (s `separateFire` k nim bit 1 = `fire`) |
 | `seed` | semínko hry |
 

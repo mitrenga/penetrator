@@ -143,6 +143,11 @@ class PenetratorLogic extends LandscapeRenderer {
     this.fireHeld = false;          // the fire key in the pass before
     this.steered = 0;               // ★ `($B7A4)`: the keys as the ship's move left them
     this.shotWait = 0;              // ★ `($B7A9)`: passes until the next shot
+    // the drive-in of the landscape at a ship's start (gameScreen): who is
+    // called after each of its drawings, and what the drawings took
+    this.driveIn = null;
+    this.firstCosts = [];
+    this.firstCost = 0;
     this.bombWait = 0;              // ★ `($B7AA)`: passes until the next bomb
     // ★ `($B97A)`: where the noise of the ship's blast is read from — the
     // original reads its ROM from `$0400` on (the sound, M6)
@@ -510,7 +515,7 @@ class PenetratorLogic extends LandscapeRenderer {
     this.position = this.checkpoint;
     this.startPosition();
     this.stageColours();
-    this.gameScreen();
+    this.gameScreen(this.driveIn || undefined);
     this.position--;
     this.drawSprite(this.ship);
     this.attributes(this.ship);
@@ -617,10 +622,16 @@ class PenetratorLogic extends LandscapeRenderer {
    * columns at the right edge, waits and XORs them out again, each time
    * half a cell further left; the last drawing stays. The objects of those
    * columns are marked gone — they are not on the first screen.
+   *
+   * `firstCosts` is what each of the drawings shown took, in T states: the
+   * 64 of the slide and the last one. It is a **model**, not a count of
+   * instructions — fitted to the original's `$9E57` measured from 24 places
+   * of the landscape both ways (within 0.1 ms a drawing, 0.4 % a slide).
    * @param {function()} [onStep] - Called after each drawing the original
    *        shows for a moment (and after the last).
    */
   gameScreen(onStep) {
+    this.firstCosts = [];
     this.clearBitmap();
     this.redrawn = true;
     var row = this.texts.statusRow;
@@ -633,6 +644,7 @@ class PenetratorLogic extends LandscapeRenderer {
     this.scrolling = true;
     for (;;) {
       this.firstDraw(mask, cell);
+      this.firstCosts.push(this.firstCost);
       if (onStep) {
         onStep();
       }
@@ -647,6 +659,7 @@ class PenetratorLogic extends LandscapeRenderer {
       cell--;
     }
     var column = this.firstDraw(0xF0, 0);
+    this.firstCosts.push(this.firstCost);
     this.scrolling = false;
     if (onStep) {
       onStep();
@@ -669,6 +682,7 @@ class PenetratorLogic extends LandscapeRenderer {
    * @returns {number} The column after the last one drawn.
    */
   firstDraw(mask, cell) {
+    this.firstCost = PenetratorLogic.FIRST_DRAW.call;
     this.firstPass(this.floor, true, mask, cell);
     return this.firstPass(this.ceiling, false, mask, cell);
   } // firstDraw
@@ -687,6 +701,10 @@ class PenetratorLogic extends LandscapeRenderer {
         this.flags[column-step] |= 4;
       }
       address = this.line(heights[column-step], heights[column], mask, address);
+      var rows = Math.abs(heights[column-step]-heights[column]);
+      var cost = PenetratorLogic.FIRST_DRAW;
+      this.firstCost += rows !== 0 ? cost.slope+cost.row*rows
+                        : (heights[column] === 8 ? cost.none : cost.flat);
       column += step;
       mask ^= 0xFF;
       if (mask === 0xF0) {
@@ -1125,6 +1143,12 @@ class PenetratorLogic extends LandscapeRenderer {
   /**
    * ★ `$92A5`: a shot leaves the ship — three cells right of it and four
    * rows up — not sooner than three passes after the one before.
+   *
+   * ? With `separateFire` it is four passes (the operator, 2026-12-06). The
+   * original fires when its key is let go, and a press and a release take
+   * two passes, which do not meet the three: the player of the recording
+   * has four passes between two shots most often and four shots a second
+   * at the most. A key of its own would make three passes easy.
    */
   fireShot() {
     if (this.explosion !== 0) {
@@ -1137,7 +1161,7 @@ class PenetratorLogic extends LandscapeRenderer {
     if ((this.keys & 0x02) === 0) {
       return;
     }
-    this.shotWait = 2;
+    this.shotWait = this.separateFire ? 3 : 2;
     var shot = {type: this.ship.phase === 0 ? 1 : 2, cell: this.ship.cell+3, y: (this.ship.y-4) & 0xFF};
     this.drawShot(shot);
     // ? the list has 15 slots and the original writes past a full one; the
@@ -2059,6 +2083,15 @@ PenetratorLogic.SHIP_PHASE = {1: 2, 2: 2, 4: 1, 8: 1, 5: 3, 10: 3, 6: 4, 9: 4};
 // the first attribute is written 97 T into a turn, every next one 21 T
 // later (tools/tracerules.py measures the turn)
 PenetratorLogic.BLINK = {turns: 400, turn: 16264, first: 97, cell: 21};
+
+// ? The first drawing of the game screen (`$9DE0`) in T states — a model
+// fitted to the original (gameScreen): `call` a drawing of the two lines
+// (`$9E57`), a column of a line with nothing to draw (the ceiling at 8),
+// with a flat piece, and with a slope of `row` T a row; `wait` the delay
+// between a drawing and its erasing (`$9E1E`), `turn` what the loop takes
+// between two drawings, `lead` the panel before the first drawing.
+PenetratorLogic.FIRST_DRAW = {call: 460, none: 208, flat: 232, slope: 396, row: 53,
+                              wait: 26005, turn: 35, lead: 167500};
 
 if (typeof self !== 'undefined') { self.PenetratorLogic = PenetratorLogic; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = PenetratorLogic; }

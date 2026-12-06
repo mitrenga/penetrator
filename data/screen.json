@@ -1,0 +1,52 @@
+{
+ "note": "obrazovky origin\u00e1lu mimo hru (tools/dumpscreen.py); font je ROM",
+ "title": {
+  "attribute": 7,
+  "lines": [
+   {
+    "source": 34254,
+    "address": 20672,
+    "text": " Written by - Philip Mitchell -"
+   },
+   {
+    "source": 34285,
+    "address": 20704,
+    "text": "** Copyright  \"Beam software\" **"
+   }
+  ]
+ },
+ "logo": {
+  "address": 60352,
+  "bytes": "YFABmgMA4EAChjOHUwAhUAEiASMDIwMiExMBhmNDQyJBQzJDIkEjA6QiAQOlInEiI8RBQyIBA6gicQDJSAEiASMDIwEiAQOiIgGFY0NhMmFDM0MyQyJBQyIBxCIBAwMDoiJxIgGDA6IicSIBM5FDAE5MAYUjUSJBQQDQSAEicSIBAwMicSIBAyJxIgGEI0FDIkEAsUgCIgEDIgMiIyNBI0EzQUNDIlFDYVNjYWKiA2ESExMjASIjIwDVSALDIgEDAyJxIgGEAyJBtCJRALdMAoYjQSOiQSJBQ2NCokNhc3NjQ2ESAyIBAyIBIwEAe1ACInEiAQMDInEiAQMicSIBhCNDIkFDAAAAAA=="
+ },
+ "menu": {
+  "attribute": 7,
+  "lines": [
+   {
+    "source": 34469,
+    "address": 16394,
+    "text": "INSTRUCTIONS"
+   },
+   {
+    "source": 34481,
+    "address": 18432,
+    "text": "             PRESS                           -----              \"1\" OR \"2\" FOR NUMBER OF PLAYERS\"T\"  FOR TRAINING CONTROL CENTER  \"E\" FOR THE LANDSCAPE EDITOR   \"L\"  TO LOAD ANOTHER LANDSCAPE      \"S\" TO DISABLE SIRENS      "
+   }
+  ]
+ },
+ "training": {
+  "attribute": 7,
+  "lines": [
+   {
+    "source": 34705,
+    "address": 16394,
+    "text": "TRAINING MODE"
+   },
+   {
+    "source": 34718,
+    "address": 20480,
+    "text": " PRESS NUMBER OF DESIRED STAGE         (1 - 4) TO START.        "
+   }
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "note": "výchozí stav hry ze startu $818E (tools/mkglobal.py)",
+ "lives": 5,
+ "stage": 1,
+ "delay": 1024
+}

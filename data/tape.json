@@ -1,0 +1,112 @@
+{
+ "blocks": [
+  {
+   "block": 1,
+   "flag": 0,
+   "length": 19,
+   "pauseMs": 989,
+   "pilot": 2168,
+   "pilotPulses": 8063,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "header": true,
+   "type": "Program",
+   "name": "penetrator",
+   "dataLength": 255,
+   "param1": 5,
+   "bytes": "000070656e65747261746f72ff000500ec0006",
+   "durationMs": 5098
+  },
+  {
+   "block": 2,
+   "flag": 255,
+   "length": 257,
+   "pauseMs": 1239,
+   "pilot": 2168,
+   "pilotPulses": 3223,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "durationMs": 3291
+  },
+  {
+   "block": 3,
+   "flag": 0,
+   "length": 19,
+   "pauseMs": 989,
+   "pilot": 2168,
+   "pilotPulses": 8063,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "header": true,
+   "type": "Bytes",
+   "name": "s         ",
+   "dataLength": 6912,
+   "param1": 40000,
+   "bytes": "000373202020202020202020001b409c008017",
+   "durationMs": 5084
+  },
+  {
+   "block": 4,
+   "flag": 255,
+   "length": 6914,
+   "pauseMs": 1313,
+   "pilot": 2168,
+   "pilotPulses": 3223,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "durationMs": 36455
+  },
+  {
+   "block": 5,
+   "flag": 0,
+   "length": 19,
+   "pauseMs": 994,
+   "pilot": 2168,
+   "pilotPulses": 8063,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "header": true,
+   "type": "Bytes",
+   "name": "p         ",
+   "dataLength": 32768,
+   "param1": 32768,
+   "bytes": "000370202020202020202020008000800080d3",
+   "durationMs": 5080
+  },
+  {
+   "block": 6,
+   "flag": 255,
+   "length": 32770,
+   "pauseMs": 19548,
+   "pilot": 2168,
+   "pilotPulses": 3223,
+   "sync": [
+    667,
+    735
+   ],
+   "zero": 855,
+   "one": 1710,
+   "durationMs": 171716
+  }
+ ]
+}

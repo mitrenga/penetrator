@@ -1,0 +1,240 @@
+{
+ "note": "promenne hry, barvy etap, texty panelu a seznamy objektu $B76A-$B97C (tools/dumppanel.py)",
+ "texts": {
+  "statusRow": {
+   "source": 47082,
+   "address": 16384,
+   "length": 32,
+   "text": "Stage 1. Player -1- Score      0"
+  },
+  "dangerRow": {
+   "source": 47114,
+   "address": 20704,
+   "length": 32,
+   "text": "Danger                 Ships   4"
+  },
+  "dangerClear": {
+   "source": 47071,
+   "address": 20712,
+   "length": 11,
+   "text": "           "
+  },
+  "redAlert": {
+   "source": 47060,
+   "address": 20712,
+   "length": 11,
+   "text": " RED ALERT "
+  },
+  "player": {
+   "source": 47161,
+   "address": 18440,
+   "length": 13,
+   "text": "P L A Y E R  "
+  },
+  "demonstration": {
+   "source": 47174,
+   "address": 18630,
+   "length": 18,
+   "text": "DEMONSTRATION GAME"
+  },
+  "gameOver": {
+   "source": 34437,
+   "address": 16512,
+   "length": 32,
+   "text": "********** GAME  OVER **********"
+  },
+  "trainer": {
+   "source": 47152,
+   "target": 47137,
+   "length": 9,
+   "text": " Trainer "
+  },
+  "ships": {
+   "source": 47146,
+   "target": 47137,
+   "length": 6,
+   "text": "Ships "
+  }
+ },
+ "colours": {
+  "table": 47019,
+  "stages": [
+   {
+    "stage": 1,
+    "paper": 0,
+    "border": 0,
+    "ship": 5,
+    "shots": 6,
+    "landscape": 6,
+    "radars": 3,
+    "panel": 7
+   },
+   {
+    "stage": 2,
+    "paper": 8,
+    "border": 1,
+    "ship": 4,
+    "shots": 6,
+    "landscape": 6,
+    "radars": 7,
+    "panel": 7
+   },
+   {
+    "stage": 3,
+    "paper": 32,
+    "border": 4,
+    "ship": 0,
+    "shots": 1,
+    "landscape": 0,
+    "radars": 1,
+    "panel": 0
+   },
+   {
+    "stage": 4,
+    "paper": 40,
+    "border": 5,
+    "ship": 2,
+    "shots": 0,
+    "landscape": 0,
+    "radars": 1,
+    "panel": 0
+   },
+   {
+    "stage": 5,
+    "paper": 16,
+    "border": 2,
+    "ship": 7,
+    "shots": 4,
+    "landscape": 0,
+    "radars": 1,
+    "panel": 7
+   }
+  ]
+ },
+ "lists": [
+  {
+   "address": 47195,
+   "records": 15,
+   "recordBytes": 8
+  },
+  {
+   "address": 47316,
+   "records": 10,
+   "recordBytes": 8
+  },
+  {
+   "address": 47397,
+   "records": 10,
+   "recordBytes": 8
+  }
+ ],
+ "bonus": {
+  "attribute": 135,
+  "rows": 9,
+  "digits": 41677,
+  "letters": [
+   {
+    "address": 16429,
+    "glyph": 41776,
+    "scale": 1
+   },
+   {
+    "address": 16430,
+    "glyph": 41830,
+    "scale": 1
+   },
+   {
+    "address": 16431,
+    "glyph": 41767,
+    "scale": 1
+   },
+   {
+    "address": 16432,
+    "glyph": 41785,
+    "scale": 1
+   },
+   {
+    "address": 16433,
+    "glyph": 41803,
+    "scale": 1
+   },
+   {
+    "address": 16490,
+    "glyph": 41794,
+    "scale": 2
+   },
+   {
+    "address": 16492,
+    "glyph": 41830,
+    "scale": 2
+   },
+   {
+    "address": 16494,
+    "glyph": 41821,
+    "scale": 2
+   },
+   {
+    "address": 16496,
+    "glyph": 41767,
+    "scale": 2
+   },
+   {
+    "address": 16498,
+    "glyph": 41812,
+    "scale": 2
+   },
+   {
+    "address": 16500,
+    "glyph": 41803,
+    "scale": 2
+   },
+   {
+    "address": 18596,
+    "glyph": 41839,
+    "scale": 8
+   },
+   {
+    "address": 18604,
+    "glyph": 41830,
+    "scale": 8
+   },
+   {
+    "address": 18612,
+    "glyph": 41839,
+    "scale": 8
+   }
+  ],
+  "number": {
+   "scale": 4,
+   "hundreds": 16576,
+   "tens": 16580,
+   "units": 16584,
+   "zeros": [
+    16588,
+    16592,
+    16596
+   ]
+  },
+  "segments": [
+   {
+    "address": 41677,
+    "bytes": "fIKGipKiwoJ8EDBQEBAQEBB8fIICBBggQID+fIICAjwCAoJ8CBgoSIj+CAgI/oCA+AQCAoR4PECAgPyCgoJ8/oICBAgQEBAQfIKCgnyCgoJ8fIKCgn4CAgR4gsKiopKKioaC/EJCQnxCQkL8goKCgoKCgoJ8/IKCgvyAgICAfIKAgHwCAoJ8/hAQEBAQEBAQfBAQEBAQEBB8fIKCgoKCgoJ8goKCgoKSqqpE"
+   }
+  ]
+ },
+ "rom": {
+  "note": "bajt ROM 48K, ktery $8ADC cte jako index barvy krajiny",
+  "segments": [
+   {
+    "address": 11316,
+    "bytes": "2g=="
+   }
+  ]
+ },
+ "segments": [
+  {
+   "address": 46954,
+   "bytes": "AAAAAAAAAAAgICAgIDAAAAAAAAAAAAAAAAAAAAAAAAAAADEAAAAAAAAAAAAAAAAAAAAAMgAAAAAAAAAAAAAAAAAFBgYDBwQGBgcHAAEAAQACAAABAAcEAAEHAAAAAAAAAAAAAAAAAAAAACBSRUQgQUxFUlQgICAgICAgICAgICBTdGFnZSAxLiBQbGF5ZXIgLTEtIFNjb3JlICAgICAgMERhbmdlciAgICAgICAgICAgICAgICAgU2hpcHMgICA0U2hpcHMgIFRyYWluZXIgUCBMIEEgWSBFIFIgIERFTU9OU1RSQVRJT04gR0FNRQAAVQ8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+    "standalone": [
+        "gameWorker.js",
+        "landscapeRenderer.js",
+        "penetratorLogic.js",
+        "svision/js/audio/worker/audioProcessor.js",
+        "svision/js/audio/worker/chipProcessor.js",
+        "svision/js/audio/chip/chipStream.js",
+        "svision/js/audio/chip/beeper.js"
+    ]
+}

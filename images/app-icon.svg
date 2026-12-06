@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" shape-rendering="crispEdges" role="img" aria-labelledby="title desc">
+  <title id="title">Penetrator spaceship app icon</title>
+  <desc id="desc">Right-facing pixel spaceship traced from the supplied screenshot. Standard non-bright ZX Spectrum yellow on blue, centered with an 11 percent minimum safe margin.</desc>
+  <rect width="1024" height="1024" fill="#0000CD"/>
+  <path fill="#CDCD00" d="M112 272h400v40h-400z M152 312h160v40h-160z M192 352h200v40h-200z M232 392h240v40h-240z M272 432h320v40h-320z M312 472h120v40h-120z M552 472h80v40h-80z M312 512h160v40h-160z M592 512h160v40h-160z M312 552h600v40h-600z M312 592h480v40h-480z M272 632h320v40h-320z M232 672h240v40h-240z M192 712h520v40h-520z"/>
+</svg>

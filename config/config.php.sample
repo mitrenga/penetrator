@@ -1,0 +1,6 @@
+<?php
+
+  $dbHostname = 'localhost';
+  $dbName = 'penetrator';
+  $dbUser = 'your-user-name';
+  $dbPassword = 'your-password';

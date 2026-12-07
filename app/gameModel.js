@@ -83,11 +83,12 @@ export class GameModel extends AbstractModel {
                        options: {muted: this.app.muted.sounds}});
 
     this.gameAreaEntity = new GameAreaEntity(this.desktopEntity, 0, 0);
-    // the smooth scroll of the display is an experiment (the operator,
-    // 2026-12-06, tried again without the worker's catching up): the
-    // landscape is shown by 1 px. `?devSmooth=2` shows it by 2 px,
-    // `?devSmooth=0` in the original's steps of 4 px
-    var smooth = String(Tool.devParam('devSmooth', 1));
+    // the smooth scroll of the display: the landscape is shown by 1 px. The
+    // player chooses in SETTINGS > DISPLAY (SCROLLING: SMOOTH by default,
+    // STEPS = the original's steps of 4 px — the operator, 2026-12-07). In the dev mode
+    // `?devSmooth=` goes over the setting: 2 shows it by 2 px, 1 by 1 px,
+    // 0 by 4 px
+    var smooth = String(Tool.devParam('devSmooth', this.app.displayOptions.scrolling == 'steps' ? 0 : 1));
     this.gameAreaEntity.smooth = smooth !== '0';
     this.gameAreaEntity.stepPx = smooth === '2' ? 2 : 1;
     this.desktopEntity.addEntity(this.gameAreaEntity);

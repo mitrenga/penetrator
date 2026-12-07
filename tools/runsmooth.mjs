@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Plynulý posuv zobrazení (odchylka remaku, `app/gameAreaEntity.js`): mezi
- * dvěma průchody hry se krajina ukáže před svým místem: krokem 2 px o 2 a 0 px
- * (výchozí), krokem 1 px o 3, 2, 1 a 0 px (`?devSmooth=1`).
+ * dvěma průchody hry se krajina ukáže před svým místem: krokem 1 px o 3, 2, 1 a 0 px
+ * (výchozí), krokem 2 px o 2 a 0 px (`?devSmooth=2`).
  *
  *   ./tools/runsmooth.mjs
  *

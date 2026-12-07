@@ -184,7 +184,21 @@ export class GameApp extends AbstractApp {
             compressedSpriteData: 'lP101300N0G2M070U0B0R04050P03090N0M020L0K01012345657898A838BC686CD88188EC5F6F5CEC8C6C8CEC8C6C8CEC8C6C8CEC5F6F5CE88188DC686CB838A898756543210'
           }
         }
+      },
+      // SETTINGS > DISPLAY, SCROLLING: SMOOTH is the smooth scroll of the
+      // landscape (the display shows it in steps of 1 px between the game's
+      // steps of 4 px, gameAreaEntity.js) — the default; an older device can
+      // choose STEPS and see the original's steps (the operator, 2026-12-07)
+      display: {
+        rows: [
+          {id: 'scrolling', label: 'SCROLLING', values: ['smooth', 'steps']}
+        ]
       }
+    };
+
+    // the player's display options: kept in cookies (R-062), changed in SETTINGS > DISPLAY
+    this.displayOptions = {
+      scrolling: Tool.readCookie('scrolling', 'smooth') == 'steps' ? 'steps' : 'smooth'
     };
 
     this.controls = {

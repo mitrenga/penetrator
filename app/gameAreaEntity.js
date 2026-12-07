@@ -14,14 +14,15 @@ const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion
  * cache are svision's {@link ZXVideoRAMEntity} (R-003, R-022) — the library
  * needs nothing new for the scrolling landscape, because nothing scrolls.
  *
- * **The smooth scroll — an experiment, off by default** (the operator,
- * 2026-12-06; `?devSmooth=2` or `?devSmooth=1` turns it on). ★ The original
+ * **The smooth scroll — on by default in steps of 1 px**, switched off in
+ * SETTINGS > DISPLAY (the operator, 2026-12-07; in the dev mode
+ * `?devSmooth=2` shows 2 px, `?devSmooth=0` turns it off). ★ The original
  * moves the landscape a column of 4 px a pass. The game does the same and
  * is measured that way; only the *display* is finer: a frame comes with the
  * landscape's part of the bitmap (`landscape`) apart, and between two passes
  * that part is shown short of its place in steps of `stepPx` pixels — by
- * 2 px (two places a pass, half a pass each), or
- * by 1 px (`?devSmooth=1`: three, two, one and no pixel short, a quarter of
+ * 2 px (`?devSmooth=2`: two places a pass, half a pass each), or
+ * by 1 px (the default: three, two, one and no pixel short, a quarter of
  * a pass each) — the rest of the screen (the panel, the ship,
  * what flies) stands where the game put it. The strip that the shift
  * uncovers at the edge comes from the frame before. The attributes do not
@@ -32,7 +33,8 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
   constructor(parentEntity, x, y) {
     super(parentEntity, x, y, {col: 0, row: 0, cols: ScreenLayout.COLS, rows: ScreenLayout.ROWS});
     this.id = 'GameAreaEntity';
-    // the smooth scroll: off shows every frame as the game made it
+    // the smooth scroll: off shows every frame as the game made it;
+    // GameModel sets both from `?devSmooth`
     this.smooth = false;
     this.stepPx = 2;                // the step of the display: 1 or 2 px
     this.frame = null;              // the last frame of the worker

@@ -20,7 +20,7 @@ landscape of all five stages: as the original does, it erases and draws the
 ground, the panel and the colours of the stages. The game is a free rewrite
 that draws in the original's order. One deviation is tried out: the display
 shows the landscape in four places a pass, a pixel apart, where the original
-steps by 4 px (switched off by default). The ship flies, brakes and thrusts,
+steps by 4 px (on by default, SETTINGS > DISPLAY switches it off). The ship flies, brakes and thrusts,
 shoots and drops its two bombs; collisions read the screen as the original's
 do; rockets and radars on the ground can be hit, the depot of stage 5 blown
 up and the way back flown. Rockets take off and fly — by what the ship
@@ -118,9 +118,10 @@ recognizable at a glance.
 `?devSeed=<n>` starts the game from a given seed, `?devStage=<n>` from a
 given stage (1–5, the way the original's training does). `?devImmortal=1`
 lets nothing blow the ship up, `?devInterlude=0` takes the waiting out of
-the screens between the ships. `?devSmooth=2` or `?devSmooth=1`
-turns on the experimental smooth scroll of the display (the landscape shown
-in steps of 2 or 1 px instead of the original's 4 px).
+the screens between the ships. The smooth scroll of the display
+(the landscape shown in steps of 1 px) is the player's choice in SETTINGS >
+DISPLAY; `?devSmooth=2` shows it in steps of 2 px, `?devSmooth=1` of 1 px
+and `?devSmooth=0` in the original's steps of 4 px, whatever the setting.
 
 
 ## Build & tooling
